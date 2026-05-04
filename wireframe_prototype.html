@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SK8FORM — Low-Fidelity Wireframe Prototype</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0f0f0;
+      font-family: 'Arial', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px 20px 60px;
+    }
+
+    h1 {
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 11px;
+      color: #888;
+      letter-spacing: 1px;
+      margin-bottom: 36px;
+    }
+
+    /* ── Slide wrapper ── */
+    .slide {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 1100px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    .slide-title {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 32px;
+    }
+
+    /* ── Phone frame ── */
+    .phone {
+      position: relative;
+      width: 320px;
+      height: 680px;
+      background: #fff;
+      border: 3px solid #222;
+      border-radius: 44px;
+      box-shadow: 0 0 0 8px #1a1a1a, 0 8px 32px rgba(0,0,0,0.25);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 26px;
+      background: #1a1a1a;
+      border-radius: 20px;
+      z-index: 10;
+    }
+
+    /* Screen area */
+    .screen {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+      border-radius: 41px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Individual app screens */
+    .app-screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      padding-top: 48px;
+    }
+    .app-screen.active { display: flex; }
+
+    /* ── WF Components ── */
+    .wf-header {
+      padding: 6px 14px 4px;
+      border-bottom: 1px solid #ddd;
+    }
+    .wf-logo {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #111;
+    }
+    .wf-tagline {
+      font-size: 8px;
+      color: #888;
+      letter-spacing: 1px;
+    }
+
+    .wf-hero {
+      margin: 8px 14px;
+      background: #e8e8e8;
+      border: 1.5px dashed #bbb;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      color: #aaa;
+      letter-spacing: 1px;
+    }
+
+    .wf-btn-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 14px;
+      margin: 6px 0;
+    }
+    .wf-btn {
+      flex: 1;
+      border: 1.5px solid #333;
+      border-radius: 4px;
+      text-align: center;
+      padding: 5px 0;
+      font-size: 8px;
+      font-weight: bold;
+      color: #222;
+      letter-spacing: 0.5px;
+    }
+    .wf-btn.sm {
+      padding: 3px 8px;
+      font-size: 7.5px;
+      border-radius: 3px;
+      width: 100%;
+    }
+    .wf-btn.filled {
+      background: #222;
+      color: #fff;
+    }
+
+    .wf-section-label {
+      font-size: 7px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #999;
+      padding: 5px 14px 2px;
+    }
+
+    .wf-placeholder {
+      margin: 4px 14px;
+      background: #f2f2f2;
+      border: 1px dashed #ccc;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 7.5px;
+      color: #bbb;
+      letter-spacing: 0.5px;
+    }
+
+    /* Search bar */
+    .wf-search {
+      margin: 8px 14px 4px;
+      border: 1.5px solid #aaa;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 8px;
+      color: #bbb;
+      letter-spacing: 0.5px;
+    }
+
+    /* Chips */
+    .wf-chips {
+      display: flex;
+      gap: 4px;
+      padding: 0 14px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .wf-chip {
+      border: 1px solid #aaa;
+      border-radius: 10px;
+      padding: 2px 7px;
+      font-size: 7px;
+      color: #555;
+    }
+    .wf-chip.active {
+      background: #222;
+      color: #fff;
+      border-color: #222;
+    }
+
+    /* Coach card */
+    .wf-coach-card {
+      margin: 0 14px 5px;
+      border: 1.5px solid #ddd;
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wf-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ddd;
+      border: 1.5px solid #bbb;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      color: #aaa;
+    }
+    .wf-coach-info { flex: 1; }
+    .wf-coach-name { font-size: 8px; font-weight: bold; color: #222; }
+    .wf-stars { font-size: 7px; color: #888; margin: 1px 0; }
+    .wf-specialty { font-size: 6.5px; color: #aaa; }
+
+    /* Tabs */
+    .wf-tabs {
+      display: flex;
+      border-bottom: 1.5px solid #ddd;
+      margin: 0 14px 6px;
+    }
+    .wf-tab {
+      flex: 1;
+      text-align: center;
+      font-size: 7.5px;
+      padding: 4px 0;
+      color: #999;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1.5px;
+    }
+    .wf-tab.active {
+      color: #111;
+      font-weight: bold;
+      border-bottom: 2px solid #111;
+    }
+
+    /* Program card */
+    .wf-program-card {
+      margin: 0 14px 5px;
+      border: 1.5px solid #ddd;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .wf-prog-name { font-size: 8px; font-weight: bold; color: #222; }
+    .wf-prog-meta { font-size: 7px; color: #888; margin: 2px 0; display: flex; justify-content: space-between; }
+    .wf-progress-bar { height: 4px; background: #eee; border-radius: 2px; margin: 4px 0; overflow: hidden; }
+    .wf-progress-fill { height: 100%; background: #555; border-radius: 2px; }
+
+    /* Map */
+    .wf-map {
+      margin: 8px 14px 6px;
+      background: #efefef;
+      border: 1.5px dashed #bbb;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 7.5px;
+      color: #bbb;
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+    .map-pins {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+    .map-pin {
+      font-size: 14px;
+      color: #555;
+    }
+
+    /* Spot list item */
+    .wf-spot-item {
+      margin: 0 14px 4px;
+      border-bottom: 1px solid #eee;
+      padding: 4px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wf-spot-name { font-size: 8px; font-weight: bold; color: #222; }
+    .wf-spot-city { font-size: 7px; color: #888; }
+    .wf-skaters-badge {
+      font-size: 6.5px;
+      background: #ddd;
+      border-radius: 8px;
+      padding: 2px 5px;
+      color: #555;
+    }
+
+    /* Profile */
+    .wf-profile-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0 6px;
+    }
+    .wf-avatar-lg {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ddd;
+      border: 1.5px solid #bbb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      color: #aaa;
+      margin-bottom: 4px;
+    }
+    .wf-badge {
+      border: 1.5px solid #555;
+      border-radius: 10px;
+      font-size: 7px;
+      padding: 2px 8px;
+      color: #444;
+    }
+    .wf-stats-row {
+      display: flex;
+      gap: 6px;
+      padding: 6px 14px;
+    }
+    .wf-stat-box {
+      flex: 1;
+      border: 1.5px solid #ddd;
+      border-radius: 4px;
+      text-align: center;
+      padding: 5px 2px;
+    }
+    .wf-stat-num { font-size: 10px; font-weight: bold; color: #222; }
+    .wf-stat-lbl { font-size: 6px; color: #999; letter-spacing: 0.3px; }
+    .wf-cert-row {
+      display: flex;
+      gap: 4px;
+      padding: 0 14px;
+      margin-bottom: 5px;
+    }
+    .wf-cert {
+      flex: 1;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 6.5px;
+      color: #888;
+      padding: 4px 2px;
+    }
+    .wf-level-bar { margin: 2px 14px 4px; font-size: 7px; color: #888; }
+
+    .wf-activity-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .wf-activity-dot {
+      width: 6px; height: 6px;
+      background: #bbb; border-radius: 50%; flex-shrink: 0;
+    }
+    .wf-activity-text { font-size: 7px; color: #888; }
+
+    /* Scrollable content */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      /* hide scrollbar */
+      scrollbar-width: none;
+    }
+    .app-content::-webkit-scrollbar { display: none; }
+
+    /* ── Bottom Tab Bar ── */
+    .wf-tabbar {
+      display: flex;
+      border-top: 1.5px solid #ccc;
+      padding: 6px 0 10px;
+      flex-shrink: 0;
+    }
+    .wf-tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .wf-tab-icon {
+      font-size: 14px;
+      color: #bbb;
+      line-height: 1;
+    }
+    .wf-tab-item.active .wf-tab-icon { color: #111; }
+    .wf-tab-lbl {
+      font-size: 6px;
+      color: #bbb;
+      letter-spacing: 0.3px;
+    }
+    .wf-tab-item.active .wf-tab-lbl { color: #111; font-weight: bold; }
+
+    /* ── Five-panel flow below phone ── */
+    .screens-strip {
+      display: flex;
+      gap: 16px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    .screen-thumb {
+      width: 155px;
+      border: 2px solid #222;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      cursor: pointer;
+      transition: box-shadow 0.15s, transform 0.15s;
+    }
+    .screen-thumb:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      transform: translateY(-2px);
+    }
+    .screen-thumb.selected {
+      border-color: #111;
+      box-shadow: 0 0 0 3px #111;
+    }
+    .thumb-label {
+      background: #111;
+      color: #fff;
+      font-size: 8px;
+      letter-spacing: 1px;
+      text-align: center;
+      padding: 4px 0;
+      text-transform: uppercase;
+    }
+    .thumb-body {
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .thumb-wf {
+      padding: 8px 10px 4px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Thumb elements */
+    .t-bar { height: 6px; background: #222; border-radius: 2px;}
+    .t-bar.sm { height: 5px; background: #ccc; }
+    .t-bar.xs { height: 4px; background: #e0e0e0; }
+    .t-hero { height: 40px; background: #eee; border: 1px dashed #ccc; border-radius: 3px; }
+    .t-btn-row { display: flex; gap: 4px; }
+    .t-btn { flex:1; height: 12px; border: 1.5px solid #333; border-radius: 2px; }
+    .t-box { height: 14px; background: #f2f2f2; border: 1px dashed #ddd; border-radius: 2px; }
+    .t-card { height: 22px; border: 1px solid #ddd; border-radius: 3px; }
+    .t-map { height: 50px; background: #efefef; border: 1px dashed #ccc; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #bbb; }
+    .t-row { display: flex; gap: 3px; }
+    .t-stat { flex:1; height: 18px; border: 1px solid #ddd; border-radius: 2px; }
+    .t-circle { width: 24px; height: 24px; border-radius: 50%; background: #ddd; border: 1px solid #bbb; margin: 0 auto 4px; }
+    .t-tabbar { height: 14px; border-top: 1.5px solid #ccc; margin-top: auto; display: flex; }
+    .t-tabpill { flex:1; border-right: 1px solid #eee; }
+    .t-prog { height: 3px; background: #ccc; border-radius: 2px; margin-top: 2px; }
+    .t-prog .fill { width: 55%; height: 100%; background: #555; border-radius: 2px; }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #bbb;
+      padding-bottom: 20px;
+      align-self: center;
+    }
+
+    /* Instructions */
+    .instructions {
+      font-size: 11px;
+      color: #888;
+      margin-top: 28px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .instructions strong { color: #444; }
+  </style>
+</head>
+<body>
+
+  <h1>SK8FORM</h1>
+  <p class="subtitle">Low-Fidelity Wireframe Prototype · iPhone 17 Pro Max</p>
+
+  <div class="slide">
+    <div class="slide-title">Mobile App Prototype — All Screens Navigation Flow</div>
+
+    <!-- ── Phone ── -->
+    <div class="phone">
+      <div class="dynamic-island"></div>
+      <div class="screen">
+
+        <!-- ══════════════ HOME SCREEN ══════════════ -->
+        <div class="app-screen active" id="screen-home">
+          <div class="wf-header">
+            <div class="wf-logo">SK8FORM</div>
+            <div class="wf-tagline">SHRED TOGETHER</div>
+          </div>
+          <div class="app-content">
+            <div class="wf-hero" style="height:90px;">[ HERO IMAGE ]</div>
+            <div class="wf-btn-row">
+              <div class="wf-btn">Find Spots</div>
+              <div class="wf-btn filled">Get Coached</div>
+            </div>
+            <div class="wf-section-label">Latest News</div>
+            <div class="wf-placeholder" style="height:30px;">News article placeholder</div>
+            <div class="wf-placeholder" style="height:30px;">News article placeholder</div>
+            <div class="wf-section-label">School &amp; Institutional Partnerships</div>
+            <div class="wf-placeholder" style="height:36px;">Partnership logos / info placeholder</div>
+          </div>
+          <div class="wf-tabbar">
+            <div class="wf-tab-item active" onclick="showScreen('home')">
+              <div class="wf-tab-icon">⌂</div>
+              <div class="wf-tab-lbl">Home</div>
+            </div>
+            <div class="wf-tab-item" onclick="showScreen('coaches')">
+              <div class="wf-tab-icon">◎</div>
+              <div class="wf-tab-lbl">Coaches</div>
+            </div>
+            <div class="wf-tab-item" onclick="showScreen('programs')">
+              <div class="wf-tab-icon">✦</div>
+              <div class="wf-tab-lbl">Programs</div>
+            </div>
+            <div class="wf-tab-item" onclick="showScreen('spots')">
+              <div class="wf-tab-icon">◈</div>
+              <div class="wf-tab-lbl">Spots</div>
+            </div>
+            <div class="wf-tab-item" onclick="showScreen('profile')">
+              <div class="wf-tab-icon">◉</div>
+              <div class="wf-tab-lbl">Profile</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════ COACHES SCREEN ══════════════ -->
+        <div class="app-screen" id="screen-coaches">
+          <div class="wf-header">
+            <div class="wf-logo" style="font-size:12px;">Coaches</div>
+          </div>
+          <div class="app-content">
+            <div class="wf-search">🔍  Search coaches...</div>
+            <div class="wf-chips">
+              <div class="wf-chip active">All</div>
+              <div class="wf-chip">Street</div>
+              <div class="wf-chip">Park</div>
+              <div class="wf-chip">Vert</div>
+            </div>
+            <div class="wf-coach-card">
+              <div class="wf-avatar">foto</div>
+              <div class="wf-coach-info">
+                <div class="wf-coach-name">Ravi Sharma</div>
+                <div class="wf-stars">★★★★☆  4.2</div>
+                <div class="wf-specialty">Specialty: Street</div>
+              </div>
+              <div><div class="wf-btn sm">Book</div></div>
+            </div>
+            <div class="wf-coach-card">
+              <div class="wf-avatar">foto</div>
+              <div class="wf-coach-info">
+                <div class="wf-coach-name">Priya Nair</div>
+                <div class="wf-stars">★★★★★  4.9</div>
+                <div class="wf-specialty">Specialty: Park</div>
+              </div>
+              <div><div class="wf-btn sm">Book</div></div>
+            </div>
+            <div class="wf-coach-card">
+              <div class="wf-avatar">foto</div>
+              <div class="wf-coach-info">
+                <div class="wf-coach-name">Arun Mehta</div>
+                <div class="wf-stars">★★★★☆  4.5</div>
+                <div class="wf-specialty">Specialty: Vert</div>
+              </div>
+              <div><div class="wf-btn sm">Book</div></div>
+            </div>
+          </div>
+          <div class="wf-tabbar">
+            <div class="wf-tab-item" onclick="showScreen('home')"><div class="wf-tab-icon">⌂</div><div class="wf-tab-lbl">Home</div></div>
+            <div class="wf-tab-item active" onclick="showScreen('coaches')"><div class="wf-tab-icon">◎</div><div class="wf-tab-lbl">Coaches</div></div>
+            <div class="wf-tab-item" onclick="showScreen('programs')"><div class="wf-tab-icon">✦</div><div class="wf-tab-lbl">Programs</div></div>
+            <div class="wf-tab-item" onclick="showScreen('spots')"><div class="wf-tab-icon">◈</div><div class="wf-tab-lbl">Spots</div></div>
+            <div class="wf-tab-item" onclick="showScreen('profile')"><div class="wf-tab-icon">◉</div><div class="wf-tab-lbl">Profile</div></div>
+          </div>
+        </div>
+
+        <!-- ══════════════ PROGRAMS SCREEN ══════════════ -->
+        <div class="app-screen" id="screen-programs">
+          <div class="wf-header">
+            <div class="wf-logo" style="font-size:12px;">Programs</div>
+          </div>
+          <div class="app-content">
+            <div class="wf-tabs">
+              <div class="wf-tab active">Beginner</div>
+              <div class="wf-tab">Intermediate</div>
+              <div class="wf-tab">Elite</div>
+            </div>
+            <div class="wf-program-card">
+              <div class="wf-prog-name">SK8 Foundations</div>
+              <div class="wf-prog-meta"><span>8 Weeks</span><span>₹2,999</span></div>
+              <div class="wf-progress-bar"><div class="wf-progress-fill" style="width:40%"></div></div>
+              <div class="wf-btn sm">Enroll</div>
+            </div>
+            <div class="wf-program-card">
+              <div class="wf-prog-name">Board Basics</div>
+              <div class="wf-prog-meta"><span>4 Weeks</span><span>₹1,499</span></div>
+              <div class="wf-progress-bar"><div class="wf-progress-fill" style="width:0%"></div></div>
+              <div class="wf-btn sm">Enroll</div>
+            </div>
+            <div class="wf-program-card">
+              <div class="wf-prog-name">Balance &amp; Control</div>
+              <div class="wf-prog-meta"><span>6 Weeks</span><span>₹2,199</span></div>
+              <div class="wf-progress-bar"><div class="wf-progress-fill" style="width:70%"></div></div>
+              <div class="wf-btn sm">Enroll</div>
+            </div>
+          </div>
+          <div class="wf-tabbar">
+            <div class="wf-tab-item" onclick="showScreen('home')"><div class="wf-tab-icon">⌂</div><div class="wf-tab-lbl">Home</div></div>
+            <div class="wf-tab-item" onclick="showScreen('coaches')"><div class="wf-tab-icon">◎</div><div class="wf-tab-lbl">Coaches</div></div>
+            <div class="wf-tab-item active" onclick="showScreen('programs')"><div class="wf-tab-icon">✦</div><div class="wf-tab-lbl">Programs</div></div>
+            <div class="wf-tab-item" onclick="showScreen('spots')"><div class="wf-tab-icon">◈</div><div class="wf-tab-lbl">Spots</div></div>
+            <div class="wf-tab-item" onclick="showScreen('profile')"><div class="wf-tab-icon">◉</div><div class="wf-tab-lbl">Profile</div></div>
+          </div>
+        </div>
+
+        <!-- ══════════════ SPOTS SCREEN ══════════════ -->
+        <div class="app-screen" id="screen-spots">
+          <div class="wf-header">
+            <div class="wf-logo" style="font-size:12px;">Skate Spots</div>
+          </div>
+          <div class="app-content">
+            <div class="wf-map" style="height:110px;">
+              <div class="map-pins">
+                <span class="map-pin">📍</span>
+                <span class="map-pin">📍</span>
+                <span class="map-pin">📍</span>
+              </div>
+              <span>[ MAP PLACEHOLDER ]</span>
+            </div>
+            <div class="wf-chips">
+              <div class="wf-chip active">All</div>
+              <div class="wf-chip">Skate Parks</div>
+              <div class="wf-chip">Street Spots</div>
+            </div>
+            <div class="wf-spot-item">
+              <div>
+                <div class="wf-spot-name">Cubbon Park Plaza</div>
+                <div class="wf-spot-city">Bengaluru</div>
+              </div>
+              <div class="wf-skaters-badge">🛹 8 now</div>
+            </div>
+            <div class="wf-spot-item">
+              <div>
+                <div class="wf-spot-name">Juhu Skatepark</div>
+                <div class="wf-spot-city">Mumbai</div>
+              </div>
+              <div class="wf-skaters-badge">🛹 3 now</div>
+            </div>
+            <div class="wf-spot-item">
+              <div>
+                <div class="wf-spot-name">Sector-17 Plaza</div>
+                <div class="wf-spot-city">Chandigarh</div>
+              </div>
+              <div class="wf-skaters-badge">🛹 5 now</div>
+            </div>
+          </div>
+          <div class="wf-tabbar">
+            <div class="wf-tab-item" onclick="showScreen('home')"><div class="wf-tab-icon">⌂</div><div class="wf-tab-lbl">Home</div></div>
+            <div class="wf-tab-item" onclick="showScreen('coaches')"><div class="wf-tab-icon">◎</div><div class="wf-tab-lbl">Coaches</div></div>
+            <div class="wf-tab-item" onclick="showScreen('programs')"><div class="wf-tab-icon">✦</div><div class="wf-tab-lbl">Programs</div></div>
+            <div class="wf-tab-item active" onclick="showScreen('spots')"><div class="wf-tab-icon">◈</div><div class="wf-tab-lbl">Spots</div></div>
+            <div class="wf-tab-item" onclick="showScreen('profile')"><div class="wf-tab-icon">◉</div><div class="wf-tab-lbl">Profile</div></div>
+          </div>
+        </div>
+
+        <!-- ══════════════ PROFILE SCREEN ══════════════ -->
+        <div class="app-screen" id="screen-profile">
+          <div class="wf-header">
+            <div class="wf-logo" style="font-size:12px;">My Profile</div>
+          </div>
+          <div class="app-content">
+            <div class="wf-profile-top">
+              <div class="wf-avatar-lg">foto</div>
+              <div style="font-size:9px;font-weight:bold;color:#222;margin-bottom:3px;">Arjun D.</div>
+              <div class="wf-badge">🏅 Intermediate Athlete</div>
+            </div>
+            <div class="wf-stats-row">
+              <div class="wf-stat-box">
+                <div class="wf-stat-num">24</div>
+                <div class="wf-stat-lbl">Sessions</div>
+              </div>
+              <div class="wf-stat-box">
+                <div class="wf-stat-num">148</div>
+                <div class="wf-stat-lbl">Km Skated</div>
+              </div>
+              <div class="wf-stat-box">
+                <div class="wf-stat-num">#42</div>
+                <div class="wf-stat-lbl">Rank</div>
+              </div>
+            </div>
+            <div class="wf-section-label">Certifications</div>
+            <div class="wf-cert-row">
+              <div class="wf-cert">Level 1<br/>Cert.</div>
+              <div class="wf-cert">Level 2<br/>Cert.</div>
+              <div class="wf-cert">Park<br/>Ready</div>
+            </div>
+            <div class="wf-level-bar">
+              Progress to Next Level
+              <div class="wf-progress-bar" style="margin-top:4px;"><div class="wf-progress-fill" style="width:65%"></div></div>
+              <div style="font-size:6.5px;color:#aaa;margin-top:2px;">65% — 35 pts to Level 3</div>
+            </div>
+            <div class="wf-section-label">Recent Activity</div>
+            <div class="wf-activity-item"><div class="wf-activity-dot"></div><div class="wf-activity-text">Session with Ravi Sharma — Today</div></div>
+            <div class="wf-activity-item"><div class="wf-activity-dot"></div><div class="wf-activity-text">Enrolled in SK8 Foundations — Yesterday</div></div>
+            <div class="wf-activity-item"><div class="wf-activity-dot"></div><div class="wf-activity-text">Visited Juhu Skatepark — 2d ago</div></div>
+          </div>
+          <div class="wf-tabbar">
+            <div class="wf-tab-item" onclick="showScreen('home')"><div class="wf-tab-icon">⌂</div><div class="wf-tab-lbl">Home</div></div>
+            <div class="wf-tab-item" onclick="showScreen('coaches')"><div class="wf-tab-icon">◎</div><div class="wf-tab-lbl">Coaches</div></div>
+            <div class="wf-tab-item" onclick="showScreen('programs')"><div class="wf-tab-icon">✦</div><div class="wf-tab-lbl">Programs</div></div>
+            <div class="wf-tab-item" onclick="showScreen('spots')"><div class="wf-tab-icon">◈</div><div class="wf-tab-lbl">Spots</div></div>
+            <div class="wf-tab-item active" onclick="showScreen('profile')"><div class="wf-tab-icon">◉</div><div class="wf-tab-lbl">Profile</div></div>
+          </div>
+        </div>
+
+      </div><!-- /screen -->
+    </div><!-- /phone -->
+
+    <p class="instructions">
+      <strong>Click any thumbnail below</strong> to preview the screen inside the phone frame above ↑
+    </p>
+
+    <!-- ── Five Screen Thumbnails ── -->
+    <div class="screens-strip">
+
+      <!-- HOME thumb -->
+      <div class="screen-thumb selected" id="thumb-home" onclick="showScreen('home')">
+        <div class="thumb-label">1 · Home</div>
+        <div class="thumb-body">
+          <div class="thumb-wf">
+            <div class="t-bar" style="width:60%;height:8px;"></div>
+            <div class="t-bar sm" style="width:80%;"></div>
+            <div class="t-hero"></div>
+            <div class="t-btn-row"><div class="t-btn"></div><div class="t-btn" style="background:#222;"></div></div>
+            <div class="t-bar xs" style="width:50%;"></div>
+            <div class="t-box"></div>
+            <div class="t-bar xs" style="width:70%;margin-top:2px;"></div>
+            <div class="t-box" style="height:20px;"></div>
+          </div>
+          <div class="t-tabbar"><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill" style="border:none;"></div></div>
+        </div>
+      </div>
+
+      <!-- COACHES thumb -->
+      <div class="screen-thumb" id="thumb-coaches" onclick="showScreen('coaches')">
+        <div class="thumb-label">2 · Coaches</div>
+        <div class="thumb-body">
+          <div class="thumb-wf">
+            <div class="t-box" style="height:10px;"></div>
+            <div class="t-row"><div class="t-btn" style="height:8px;border-radius:8px;"></div><div class="t-btn" style="height:8px;border-radius:8px;"></div><div class="t-btn" style="height:8px;border-radius:8px;"></div></div>
+            <div class="t-card" style="height:26px;"></div>
+            <div class="t-card" style="height:26px;"></div>
+            <div class="t-card" style="height:26px;"></div>
+          </div>
+          <div class="t-tabbar"><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill" style="border:none;"></div></div>
+        </div>
+      </div>
+
+      <!-- PROGRAMS thumb -->
+      <div class="screen-thumb" id="thumb-programs" onclick="showScreen('programs')">
+        <div class="thumb-label">3 · Programs</div>
+        <div class="thumb-body">
+          <div class="thumb-wf">
+            <div class="t-row" style="border-bottom:1.5px solid #ddd;padding-bottom:3px;">
+              <div style="flex:1;text-align:center;font-size:6px;color:#111;font-weight:bold;">Beginner</div>
+              <div style="flex:1;text-align:center;font-size:6px;color:#ccc;">Intermed.</div>
+              <div style="flex:1;text-align:center;font-size:6px;color:#ccc;">Elite</div>
+            </div>
+            <div class="t-card" style="height:32px;"></div>
+            <div class="t-card" style="height:32px;"></div>
+            <div class="t-card" style="height:32px;"></div>
+          </div>
+          <div class="t-tabbar"><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill" style="border:none;"></div></div>
+        </div>
+      </div>
+
+      <!-- SPOTS thumb -->
+      <div class="screen-thumb" id="thumb-spots" onclick="showScreen('spots')">
+        <div class="thumb-label">4 · Spots</div>
+        <div class="thumb-body">
+          <div class="thumb-wf">
+            <div class="t-map">📍📍📍</div>
+            <div class="t-row"><div class="t-btn" style="height:8px;border-radius:8px;"></div><div class="t-btn" style="height:8px;border-radius:8px;"></div></div>
+            <div class="t-bar sm" style="width:100%;margin:2px 0;"></div>
+            <div class="t-bar sm" style="width:90%;"></div>
+            <div class="t-bar sm" style="width:95%;"></div>
+          </div>
+          <div class="t-tabbar"><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill" style="border:none;"></div></div>
+        </div>
+      </div>
+
+      <!-- PROFILE thumb -->
+      <div class="screen-thumb" id="thumb-profile" onclick="showScreen('profile')">
+        <div class="thumb-label">5 · Profile</div>
+        <div class="thumb-body">
+          <div class="thumb-wf">
+            <div class="t-circle"></div>
+            <div class="t-bar sm" style="width:60%;margin:0 auto;"></div>
+            <div class="t-row" style="margin-top:4px;"><div class="t-stat"></div><div class="t-stat"></div><div class="t-stat"></div></div>
+            <div class="t-bar xs" style="width:50%;margin-top:4px;"></div>
+            <div class="t-prog"><div class="fill"></div></div>
+            <div class="t-bar sm" style="width:100%;margin-top:4px;"></div>
+            <div class="t-bar sm" style="width:90%;"></div>
+          </div>
+          <div class="t-tabbar"><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill"></div><div class="t-tabpill" style="border:none;"></div></div>
+        </div>
+      </div>
+
+    </div><!-- /screens-strip -->
+  </div><!-- /slide -->
+
+  <script>
+    const screens = ['home','coaches','programs','spots','profile'];
+
+    function showScreen(name) {
+      // Hide all screens
+      screens.forEach(s => {
+        document.getElementById('screen-' + s).classList.remove('active');
+        const thumb = document.getElementById('thumb-' + s);
+        if (thumb) thumb.classList.remove('selected');
+      });
+
+      // Show selected
+      document.getElementById('screen-' + name).classList.add('active');
+      const thumb = document.getElementById('thumb-' + name);
+      if (thumb) thumb.classList.add('selected');
+    }
+  </script>
+</body>
+</html>
